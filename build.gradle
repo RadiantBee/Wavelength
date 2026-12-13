@@ -121,7 +121,7 @@ tasks.register('stopDb', Exec) {
 tasks.register('resetDb', Exec) {
 	group = 'env'
 	description = 'Start the developement database.'
-	commandLine 'docker', 'compose', '-f', 'docker-compose.db.yml', 'down', '-v', 'all'
+	commandLine 'docker', 'compose', '-f', 'docker-compose.db.yml', 'down', '-v'
 }
 
 tasks.named('bootRun') {
