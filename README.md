@@ -26,6 +26,9 @@ Other useful commands:
 ./gradlew bootRun      # run the application on http://localhost:8099/wavelenght/
 ./gradlew npmBuild     # build only the frontend
 ./gradlew clean build  # clean build of everything
+./gradlew startDb      # starts the database
+./gradlew stopDb       # stops the database
+./gradlew resetDb      # resets the database to blank state
 ```
 
 ## Frontend development
@@ -49,6 +52,18 @@ backend on port 8099.
 For a production build, `./gradlew build` runs `vite build` and copies the
 output into the jar's static resources automatically.
 
+## Database for development
+
+The `docker-compose.db.yml` is the docker compose file for the database.
+The credentials are in `.env.db`.
+In order to manage the database you need to have docker installed.
+
+Commands:
+```bash
+./gradlew startDb
+./gradlew stopDb
+./gradlew resetDb
+```
 ## UML
 The uml generation is done via gradle
 

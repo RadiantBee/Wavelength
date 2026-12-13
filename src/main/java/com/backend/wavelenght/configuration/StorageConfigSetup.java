@@ -1,5 +1,5 @@
 package com.backend.wavelenght.configuration;
-;
+
 import com.backend.wavelenght.configuration.Intarface.IConfigStore;
 import com.backend.wavelenght.repositories.DatabaseConnectionPsql;
 import com.backend.wavelenght.repositories.intarface.IDatabaseConnection;
@@ -20,9 +20,9 @@ public class StorageConfigSetup {
     public IConfigStore databaseConfigStore(IConfigStore envConfigStore) {
         ConfigItemString host = new ConfigItemString("DB_HOST", "localhost");
         ConfigItemString port = new ConfigItemString("DB_PORT", "5432");
-        ConfigItemString dbName = new ConfigItemString("DB_NAME", "demo02");
-        ConfigItemSecretString user = new ConfigItemSecretString("DB_USER", "postgres");
-        ConfigItemSecretString pass = new ConfigItemSecretString("DB_PASS", "postgres");
+        ConfigItemString dbName = new ConfigItemString("DB_NAME", "wavelenght");
+        ConfigItemSecretString user = new ConfigItemSecretString("DB_USER", "wavelenght");
+        ConfigItemSecretString pass = new ConfigItemSecretString("DB_PASS", "wavelenght");
 
 
         readIfPresent(envConfigStore, host);
