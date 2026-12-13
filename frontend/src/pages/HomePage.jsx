@@ -32,7 +32,7 @@ export default function HomePage() {
 
   return (
     <main>
-      <h1>Wavelenght</h1>
+      <h1>Wavelength</h1>
       <p>Hello myall</p>
       <p>
         <a href="#/page01">Go to page 01</a>

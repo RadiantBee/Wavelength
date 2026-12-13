@@ -1,1 +1,1 @@
-export const API_BASE = '/wavelenght'
+export const API_BASE = '/wavelength'

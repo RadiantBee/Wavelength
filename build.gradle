@@ -5,7 +5,7 @@ plugins {
 	id 'eclipse'
 }
 
-group = 'com.backend.wavelenght'
+group = 'com.backend.wavelength'
 version = '0.0.1-SNAPSHOT'
 
 java {
@@ -132,6 +132,7 @@ tasks.register('resetDb', Exec) {
 tasks.named('bootRun') {
     dependsOn tasks.named('startDb')
     finalizedBy tasks.named('stopDb')
+}
 
 tasks.register('generatePlantUmls', JavaExec) {
     group = 'documentation'
