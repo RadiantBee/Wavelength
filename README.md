@@ -64,3 +64,19 @@ Commands:
 ./gradlew stopDb
 ./gradlew resetDb
 ```
+## UML
+The uml generation is done via gradle
+
+```bash
+./gradlew generateUmls
+```
+
+The output is in `build/umls/`
+The source files are in `umls/`
+
+### Layout
+Since Graphviz is tricky on windows we can use the Smetana layout, using
+```
+!pragma layout smetana
+```
+in the `.puml` files

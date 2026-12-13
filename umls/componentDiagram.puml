@@ -1,0 +1,199 @@
+@startuml
+
+!pragma layout smetana
+
+top to bottom direction
+
+skinparam groupInheritance 2
+
+component WebFrontend {
+
+}
+
+component Backend {
+    component Authentication {
+
+    }
+
+    portout " " as backend.auth
+    portin " " as backend.database
+
+    Authentication -- backend.auth
+    Authentication -- backend.database
+
+    component AdminApi {
+
+    }
+
+    portout " " as backend.adminApi
+
+    AdminApi -- backend.database
+
+    AdminApi -- backend.adminApi
+}
+
+() IDatabase
+
+backend.database -down- IDatabase
+
+() IAuthentication
+
+backend.auth -down- IAuthentication
+
+() IAdminApi
+
+backend.adminApi -down- IAdminApi
+
+WebFrontend .up.> IAdminApi : use
+
+Component UserManagement {
+    component Users {
+
+    }
+
+    portout " " as userManagement.users
+    portin " " as userManagement.auth
+    portin " " as userManagement.database
+
+    Users -- userManagement.users
+    userManagement.auth -- Users
+
+    component Teams {
+
+    }
+
+    portout " " as userManagement.teams
+
+    Teams -- userManagement.teams
+    userManagement.database -- Teams
+}
+
+userManagement.auth .up.> IAuthentication : use
+userManagement.database .up.> IDatabase : use
+
+() IUsers
+
+userManagement.users -down- IUsers
+
+() ITeams
+
+userManagement.teams -down- ITeams
+
+WebFrontend .up.> IUsers : use
+
+WebFrontend .up.> ITeams : use
+
+component  Storage {
+    component Database {
+
+    }
+
+    portin " " as storage.configStore
+
+    portout " " as storage.database
+
+    Database -- storage.database
+
+    storage.configStore -- Database
+
+    component PersistentStorage {
+
+    }
+
+    portout " " as storage.persistentStorage
+
+    PersistentStorage -down- storage.persistentStorage
+
+    storage.configStore -up- PersistentStorage
+
+    component Versioning {
+
+    }
+
+    portout " " as storage.versioning
+
+    Versioning - PersistentStorage
+    Versioning -- storage.versioning
+}
+
+IDatabase -up- storage.database
+
+() IStorage
+
+IStorage -up- storage.persistentStorage
+
+()IVersioning
+
+IVersioning -up- storage.versioning
+
+() IConfigStore
+
+IConfigStore -down- storage.configStore
+
+component Viewers {
+    component AnnotationViewer {
+
+    }
+
+    component ViewViewer {
+
+    }
+
+    component SignalViewer {
+
+    }
+
+    portin " " as viewer.storage
+    portin " " as viewer.versioning
+
+    portin " " as viewer.users
+    portin " " as viewer.teams
+
+    portout " " as viewer.annotationViewer
+    portout " " as viewer.viewViewer
+    portout " " as viewer.signalViewer
+
+    AnnotationViewer -- viewer.annotationViewer
+    ViewViewer -- viewer.viewViewer
+    SignalViewer -- viewer.signalViewer
+
+    viewer.storage -- AnnotationViewer
+    viewer.storage -- ViewViewer
+    viewer.storage -- SignalViewer
+
+    viewer.versioning -- AnnotationViewer
+    viewer.versioning -- ViewViewer
+    viewer.versioning -- SignalViewer
+
+    viewer.users -- AnnotationViewer
+    viewer.users -- ViewViewer
+    viewer.users -- SignalViewer
+
+    viewer.teams -- AnnotationViewer
+    viewer.teams -- ViewViewer
+    viewer.teams -- SignalViewer
+}
+
+viewer.users .up.> IUsers : use
+
+viewer.teams .up.> ITeams : use
+
+viewer.storage .up.> IStorage : use
+
+viewer.versioning .up.> IVersioning : use
+
+() ISignalViewer
+
+() IAnnotationViewer
+
+() IViewViewer
+
+ISignalViewer -up- viewer.signalViewer
+IAnnotationViewer -up- viewer.annotationViewer
+IViewViewer -up- viewer.viewViewer
+
+WebFrontend .up.> ISignalViewer : use
+WebFrontend .up.> IAnnotationViewer : use
+WebFrontend .up.> IViewViewer : use
+
+@enduml
