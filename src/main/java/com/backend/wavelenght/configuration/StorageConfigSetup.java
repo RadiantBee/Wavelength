@@ -1,5 +1,5 @@
 package com.backend.wavelenght.configuration;
-;
+
 import com.backend.wavelenght.configuration.Intarface.IConfigStore;
 import com.backend.wavelenght.repositories.DatabaseConnectionPsql;
 import com.backend.wavelenght.repositories.intarface.IDatabaseConnection;

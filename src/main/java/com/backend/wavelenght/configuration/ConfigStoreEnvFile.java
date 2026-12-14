@@ -22,7 +22,7 @@ public class ConfigStoreEnvFile implements IConfigStore {
         readFile();
     }
 
-    public void readFile() {
+    public IConfigStore readFile() {
         cache.clear();
         fileKeys.clear();
 
@@ -47,9 +47,10 @@ public class ConfigStoreEnvFile implements IConfigStore {
                 throw new RuntimeException("Couldn't read the file: " + envFile, e);
             }
         }
+        return this;
     }
 
-    public void writeFile() {
+    public IConfigStore writeFile() {
         List<String> lines = new ArrayList<>();
         for (String key : fileKeys) {
             if (cache.containsKey(key) && cache.get(key) != null) {
@@ -61,28 +62,31 @@ public class ConfigStoreEnvFile implements IConfigStore {
         } catch (IOException e) {
             throw new RuntimeException("Couldn't write the file: " + envFile, e);
         }
+        return this;
     }
 
     @Override
-    public void read(IConfigItem item) {
+    public IConfigStore read(IConfigItem item) {
         if (item instanceof ConfigItemString configItem) {
             String value = cache.get(configItem.getKey());
             configItem.setValue(value);
         }
+        return this;
     }
 
     @Override
-    public void write(IConfigItem item) {
+    public IConfigStore write(IConfigItem item) {
         if (item instanceof ConfigItemString configItem) {
             String key = configItem.getKey();
             cache.put(key, configItem.getValue());
             fileKeys.add(key);
             writeFile();
         }
+        return this;
     }
 
     @Override
-    public void delete(IConfigItem item) {
+    public IConfigStore delete(IConfigItem item) {
         if (item instanceof ConfigItemString configItem) {
             String key = configItem.getKey();
             cache.remove(key);
@@ -90,21 +94,25 @@ public class ConfigStoreEnvFile implements IConfigStore {
             configItem.delete();
             writeFile();
         }
+        return this;
     }
 
     @Override
-    public void connect() {
+    public IConfigStore connect() {
         readFile();
+        return this;
     }
 
     @Override
-    public void disconnect() {
+    public IConfigStore disconnect() {
         cache.clear();
         fileKeys.clear();
+        return this;
     }
 
     @Override
-    public void reload() {
+    public IConfigStore reload() {
         readFile();
+        return this;
     }
 }

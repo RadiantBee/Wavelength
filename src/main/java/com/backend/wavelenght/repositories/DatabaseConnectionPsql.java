@@ -30,10 +30,10 @@ public class DatabaseConnectionPsql implements IDatabaseConnection {
     }
 
 
-    public void connect() {
+    public IDatabaseConnection connect() {
         try {
             if (connection != null && !connection.isClosed()) {
-                return;
+                return this;
             }
             String url = String.format("jdbc:postgresql://%s:%d/%s", host, port, database);
             this.connection = DriverManager.getConnection(
@@ -44,10 +44,11 @@ public class DatabaseConnectionPsql implements IDatabaseConnection {
         } catch (SQLException e) {
             throw new RuntimeException("Failed to connect to PostgreSQL at " + host + ":" + port, e);
         }
+        return this;
     }
 
 
-    public void disconnect() {
+    public IDatabaseConnection disconnect() {
         if (this.connection != null) {
             try {
                 if (!this.connection.isClosed()) {
@@ -57,6 +58,7 @@ public class DatabaseConnectionPsql implements IDatabaseConnection {
                 throw new RuntimeException("Failed to disconnect from PostgreSQL", e);
             }
         }
+        return this;
     }
 
 
@@ -65,23 +67,26 @@ public class DatabaseConnectionPsql implements IDatabaseConnection {
     }
 
     @Override
-    public void write(IDatabaseItem item) {
+    public IDatabaseConnection write(IDatabaseItem item) {
         if (item != null) {
             item.write();
         }
+        return this;
     }
 
     @Override
-    public void read(IDatabaseItem item) {
+    public IDatabaseConnection read(IDatabaseItem item) {
         if (item != null) {
             item.read();
         }
+        return this;
     }
 
     @Override
-    public void delete(IDatabaseItem item) {
+    public IDatabaseConnection delete(IDatabaseItem item) {
         if (item != null) {
             item.delete();
         }
+        return this;
     }
 }

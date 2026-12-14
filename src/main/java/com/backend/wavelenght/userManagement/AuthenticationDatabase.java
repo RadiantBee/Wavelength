@@ -1,15 +1,23 @@
 package com.backend.wavelenght.userManagement;
 
+import com.backend.wavelenght.repositories.intarface.IDatabaseConnection;
+
 import java.util.Map;
 
-public class
-
-AuthenticationDatabase implements IAuthentication {
-    //private IDataBaseConnection database;
+public class AuthenticationDatabase implements IAuthentication {
+    private IDatabaseConnection database;
     private Map<String, String> permissionMap;
-    
+
+    public AuthenticationDatabase() {
+    }
+
+    public AuthenticationDatabase(IDatabaseConnection database) {
+        this.database = database;
+    }
+
     @Override
-    public void authenticateUser(IUser user) {
+    public IAuthentication authenticateUser(IUser user) {
+        return this;
     }
 
     @Override

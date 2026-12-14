@@ -16,17 +16,18 @@ public class ConfigItemString implements IConfigItem {
     public void setValue(String value) { this.value = value; }
 
     @Override
-    public void read() {
-
+    public IConfigItem read() {
+        return this;
     }
 
     @Override
-    public void write() {
-
+    public IConfigItem write() {
+        return this;
     }
 
     @Override
-    public void delete() {
+    public IConfigItem delete() {
         this.value = null;
+        return this;
     }
 }
