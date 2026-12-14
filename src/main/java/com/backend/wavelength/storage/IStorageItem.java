@@ -9,5 +9,8 @@ public interface IStorageItem extends Serializable {
     long getModifiedAt();
     String getType();
     IStorageItem update();
+    IStorageItem read();
+    IStorageItem write();
+    IStorageItem associateStorage(IPersistentStorage storage);
     IStorageItem restoreFrom(IStorageItem item);
 }
