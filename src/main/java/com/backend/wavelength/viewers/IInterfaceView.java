@@ -10,6 +10,9 @@ public interface IInterfaceView {
     IInterfaceView show();
     IInterfaceView hide();
     boolean isVisible();
+    IInterfaceItem[] getInterfaceItems();
+    IInterfaceView associateInterfaceItem(IInterfaceItem item);
+    IInterfaceView disassociateInterfaceItem(IInterfaceItem item);
     IInterfaceView addItem(IInterfaceItem item);
     IInterfaceView removeItem(IInterfaceItem item);
     List<IInterfaceItem> getItems();

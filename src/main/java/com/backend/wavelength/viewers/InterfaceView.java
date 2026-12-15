@@ -16,14 +16,20 @@ public class InterfaceView implements IInterfaceView {
     public InterfaceView show() { visible = true; return this; }
     public InterfaceView hide() { visible = false; return this; }
     public boolean isVisible() { return visible; }
-    public InterfaceView addItem(IInterfaceItem item) {
+    public InterfaceView associateInterfaceItem(IInterfaceItem item) {
         Objects.requireNonNull(item);
         if (!items.contains(item)) items.add(item);
+        if (item.getInterfaceView() != this) item.associateInterfaceView(this);
         return this;
     }
-    public InterfaceView removeItem(IInterfaceItem item) {
+    public InterfaceView disassociateInterfaceItem(IInterfaceItem item) {
+        Objects.requireNonNull(item);
         items.remove(item);
+        if (item.getInterfaceView() == this) item.disassociateInterfaceView();
         return this;
     }
+    public IInterfaceItem[] getInterfaceItems() { return items.toArray(IInterfaceItem[]::new); }
+    public InterfaceView addItem(IInterfaceItem item) { return associateInterfaceItem(item); }
+    public InterfaceView removeItem(IInterfaceItem item) { return disassociateInterfaceItem(item); }
     public List<IInterfaceItem> getItems() { return List.copyOf(items); }
 }
