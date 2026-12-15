@@ -1,9 +1,14 @@
 package com.backend.wavelength.userManagement;
 
+import java.util.Objects;
 import java.util.UUID;
 
 public class User implements IUser {
-    private UUID id;
+    private final UUID id;
+
+    public User(UUID id) {
+        this.id = Objects.requireNonNull(id, "User id must not be null");
+    }
 
     @Override
     public UUID getId() {
