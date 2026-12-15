@@ -1,9 +1,9 @@
-package com.backend.wavelenght.configuration;
+package com.backend.wavelength.configuration;
 
-import com.backend.wavelenght.configuration.Intarface.IConfigItem;
-import com.backend.wavelenght.configuration.Intarface.IConfigStore;
-import com.backend.wavelenght.repositories.DatabaseConnectionPsql;
-import com.backend.wavelenght.repositories.intarface.IDatabaseConnection;
+import com.backend.wavelength.configuration.Intarface.IConfigItem;
+import com.backend.wavelength.configuration.Intarface.IConfigStore;
+import com.backend.wavelength.repositories.DatabaseConnectionPsql;
+import com.backend.wavelength.repositories.intarface.IDatabaseConnection;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -19,7 +19,7 @@ public class ConfigStoreDatabase implements IConfigStore {
     }
 
     @Override
-    public void connect() {
+    public IConfigStore connect() {
         database.connect();
         Connection conn = getSqlConnection();
         String createTableSql = """
@@ -33,21 +33,24 @@ public class ConfigStoreDatabase implements IConfigStore {
         } catch (SQLException e) {
             throw new RuntimeException("Failed to initialize app_config table", e);
         }
+        return this;
     }
 
     @Override
-    public void disconnect() {
+    public IConfigStore disconnect() {
         database.disconnect();
+        return this;
     }
 
     @Override
-    public void reload() {
+    public IConfigStore reload() {
         disconnect();
         connect();
+        return this;
     }
 
     @Override
-    public void read(IConfigItem item) {
+    public IConfigStore read(IConfigItem item) {
         if (item instanceof ConfigItemString configItem) {
             Connection conn = getSqlConnection();
             String sql = "SELECT config_value FROM app_config WHERE config_key = ?";
@@ -62,10 +65,11 @@ public class ConfigStoreDatabase implements IConfigStore {
                 throw new RuntimeException("Failed to read config key: " + configItem.getKey(), e);
             }
         }
+        return this;
     }
 
     @Override
-    public void write(IConfigItem item) {
+    public IConfigStore write(IConfigItem item) {
         if (item instanceof ConfigItemString configItem) {
             Connection conn = getSqlConnection();
             String sql = """
@@ -82,10 +86,11 @@ public class ConfigStoreDatabase implements IConfigStore {
                 throw new RuntimeException("Failed to write config key: " + configItem.getKey(), e);
             }
         }
+        return this;
     }
 
     @Override
-    public void delete(IConfigItem item) {
+    public IConfigStore delete(IConfigItem item) {
         if (item instanceof ConfigItemString configItem) {
             Connection conn = getSqlConnection();
             String sql = "DELETE FROM app_config WHERE config_key = ?";
@@ -97,6 +102,7 @@ public class ConfigStoreDatabase implements IConfigStore {
                 throw new RuntimeException("Failed to delete config key: " + configItem.getKey(), e);
             }
         }
+        return this;
     }
 
     private Connection getSqlConnection() {

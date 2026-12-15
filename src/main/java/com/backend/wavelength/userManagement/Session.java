@@ -1,8 +1,8 @@
-package com.example.auth;
+package com.backend.wavelength.userManagement;
 
-import com.backend.wavelenght.userManagement.IAuthentication;
-import com.backend.wavelenght.userManagement.ISession;
-import com.backend.wavelenght.userManagement.IUser;
+import com.backend.wavelength.userManagement.IAuthentication;
+import com.backend.wavelength.userManagement.ISession;
+import com.backend.wavelength.userManagement.IUser;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
