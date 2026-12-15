@@ -32,4 +32,23 @@ class TeamTest {
 
         assertEquals("Owner must not be null", ex.getMessage());
     }
+
+    @Test
+    void constructorRejectsNullUsersList() {
+        NullPointerException ex = assertThrows(NullPointerException.class,
+                () -> new Team(null, newUser()));
+
+        assertEquals("Users list must not be null", ex.getMessage());
+    }
+
+    @Test
+    void changingReturnedArrayDoesNotChangeTeam() {
+        IUser owner = newUser();
+        Team team = new Team(List.of(owner), owner);
+
+        IUser[] copy = team.getUsers();
+        copy[0] = null;
+
+        assertNotNull(team.getUsers()[0]);
+    }
 }
