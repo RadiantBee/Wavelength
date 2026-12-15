@@ -1,0 +1,444 @@
+@startuml 
+
+!pragma layout smetana
+
+left to right direction
+
+skinparam linetype polyline
+skinparam linetype ortho
+
+skinparam groupInheritance 2
+
+interface IConfigStore {
+IConfigStore read(IConfigItem item)
+IConfigStore write(IConfigItem item)
+IConfigStore delete(IConfigItem)
+IConfigStore connect()
+IConfigStore disconnect()
+IConfigStore reload()
+}
+
+class ConfigStoreEnvFile {
+string envFile
+IConfigStore read(IConfigItem item)
+IConfigStore write(IConfigItem item)
+IConfigStore delete(IConfigItem)
+IConfigStore connect()
+IConfigStore disconnect()
+IConfigStore reload()
+IConfigStore readFile()
+IConfigStore writeFile()
+}
+
+ConfigStoreEnvFile ..|> IConfigStore
+
+interface IConfigItem {
+IConfigItem read()
+IConfigItem write()
+IConfigItem delete()
+}
+
+IConfigStore ..> IConfigItem
+
+class ConfigItemString {
+IConfigItem read()
+IConfigItem write()
+IConfigItem delete()
+string value
+string key
+}
+
+ConfigItemString ..|> IConfigItem
+
+interface ISecretConfigItem {
+IConfigItem read()
+IConfigItem write()
+IConfigItem delete()
+ISecretConfigItem log()
+}
+
+ISecretConfigItem ..|> IConfigItem
+
+interface IPersistentStorage {
+IPeristentStorage read(IStorageItem item)
+IPeristentStorage write(IStorageItem item)
+IPeristentStorage delete (IStorageItem item)
+IPeristentStorage update (IStorageItem item)
+IPeristentStorage snapshot(IStorageItem)
+IPeristentStorage getSnapshot(IStorageItem item, int id)
+IPeristentStorage removeSnapshot(IStorageItem item, int id)
+int[] getSnapshotList(IStorageItem item)
+}
+
+class PersistentStorageLocal {
+IPeristentStorage read(IStorageItem item)
+IPeristentStorage write(IStorageItem item)
+IPeristentStorage delete (IStorageItem item)
+IPeristentStorage update (IStorageItem item)
+IPeristentStorage snapshot(IStorageItem)
+IPeristentStorage getSnapshot(IStorageItem item, int id)
+IPeristentStorage removeSnapshot(IStorageItem item, int id)
+int[] getSnapshotList(IStorageItem item)
+string location
+}
+
+PersistentStorageLocal ..|> IPersistentStorage
+
+interface IStorageItem {
+IStorageItem update()
+uuid getId()
+IStorageItem read()
+IStorageItem write()
+}
+
+IPersistentStorage ..> IStorageItem
+
+class Annotation {
+uuid id
+uuid owner
+IStorageItem update()
+uuid getId()
+IStorageItem read()
+IStorageItem write()
+string content
+string title
+}
+
+Annotation ..|> IStorageItem
+
+class View {
+uuid id
+uuid owner
+IStorageItem update()
+uuid getId()
+IStorageItem read()
+IStorageItem write()
+AxisRange rangeX
+AxisRange rangeY
+}
+
+View ..|> IStorageItem
+
+class AxisRange {
+double rangeStart
+double rangeEnd
+double zoom
+}
+
+View *-- AxisRange
+
+class Signals {
+uuid id
+uuid owner
+IStorageItem update()
+uuid getId()
+IStorageItem read()
+IStorageItem write()
+Point[] points
+Point[] getPoints(AxisRange range)
+Point[] getPoints()
+}
+
+Signals ..|> IStorageItem
+Signals ..> AxisRange
+
+class Point {
+double x
+double y
+Unit unit
+}
+
+Signals *-- Point
+
+enum Unit {
+string unit
+string prefix
+}
+
+Point *-- Unit
+
+interface IDatabaseConnection {
+IDatabaseConnection connect()
+IDatabaseConnection disconnect()
+IDatabaseConnection write(IDatabaseItem item)
+IDatabaseConnection read(IDatabaseItem item)
+IDatabaseConnection delete(IDatabaseItem item)
+}
+
+interface IDatabaseItem {
+IDatabaseItem write()
+IDatabaseItem read()
+IDatabaseItem delete()
+}
+
+IDatabaseConnection ..> IDatabaseItem
+
+class DatabaseConnectionPsql {
+IDatabaseConnection connect()
+IDatabaseConnection disconnect()
+IDatabaseConnection write(IDatabaseItem item)
+IDatabaseConnection read(IDatabaseItem item)
+IDatabaseConnection delete(IDatabaseItem item)
+int port
+string host
+string database
+SecretString username
+SecretString password
+}
+
+DatabaseConnectionPsql ..|> IDatabaseConnection
+
+class ConfigItemSecretString {
+IConfigItem read()
+IConfigItem write()
+IConfigItem delete()
+ISecretConfigItem log()
+string value
+string key
+}
+
+ConfigItemSecretString --|> ConfigItemString
+ConfigItemSecretString ..|> ISecretConfigItem
+
+class ConfigStoreDatabase {
+IDatabaseConnection database
+IConfigStore read(IConfigItem item)
+IConfigStore write(IConfigItem item)
+IConfigStore delete(IConfigItem)
+IConfigStore connect()
+IConfigStore disconnect()
+IConfigStore reload()
+}
+
+ConfigStoreDatabase ..|> IConfigStore
+ConfigStoreDatabase *-- IDatabaseConnection
+
+interface ITeam {
+IUser[] getUsers()
+IUser getOwner()
+ITeam setOwner(User user)
+}
+
+ITeam ..> IUser
+
+class Team {
+IUser[] users
+IUser owner
+IUser[] getUsers()
+IUser getOwner()
+ITeam setOwner(User user)
+}
+
+Team ..|> ITeam
+Team *-- IUser
+
+interface IUser {
+uuid getId()
+}
+
+class User {
+uuid getId()
+uuid id
+}
+
+User ..|> IUser
+
+interface IAuthentication {
+IAuthentication authenticateUser(IUser user)
+bool isAuthenticated(IUser user)
+Map<string, string> getPermissions(IUser user)
+}
+
+class AuthenticationDatabase {
+IDatabaseConnection database
+Map<string, string> permissionMap
+IAuthentication authenticateUser(IUser user)
+bool isAuthenticated(IUser user)
+Map<string, string> getPermissions(IUser user)
+}
+
+AuthenticationDatabase ..|> IAuthentication
+AuthenticationDatabase *-- IDatabaseConnection
+
+interface ISession {
+ISession authenticate(IAuthentication auth)
+ISession open()
+ISession close()
+ISession associate(IUser user)
+}
+
+    ISession ..> IUser
+    ISession ..> IAuthentication
+
+
+        
+    interface IInterfaceView {
+        IInterfaceView setSizeX(float x)
+        IInterfaceView setSizeY(float y)
+        float getSizeX()
+        float getSizeY()
+
+        IInterfaceView show()
+        IInterfaceView hide()
+
+        IInterfaceItem[] getInterfaceItems()
+        IInterfaceView associateInterfaceItem(IInterfaceItem item)
+        IInterfaceView disassociateInterfaceItem(IInterfaceItem item)
+    }
+    
+    interface IInterfaceItem {
+        IInterfaceItem setSizeX(float x)
+        IInterfaceItem setSizeY(float y)
+        float getSizeX()
+        float getSizeY()
+
+        float setPositionX(float x)
+        float setPositionY(float y)
+        float getPositionX()
+        float getPositionY()
+
+        IInterfaceItem setAnchor(IInterfaceItem item)
+        IInterfaceItem getAnchor()
+
+        IInterfaceView getInterfaceView()
+        IInterfaceItem associateInterfaceView(IInterfaceView view)
+        IInterfaceItem disassociateInterfaceView()
+
+        IInterfaceItem setZIndex(int z)
+        int getZIndex()
+
+        IInterfaceItem show()
+        IInterfaceItem hide()
+    }
+
+IInterfaceItem ..> IInterfaceView
+IInterfaceView ..> IInterfaceItem
+
+class ViewInterfaceItem {
+        IInterfaceView view
+    
+        IInterfaceItem setSizeX(float x)
+        IInterfaceItem setSizeY(float y)
+        float getSizeX()
+        float getSizeY()
+
+        float setPositionX(float x)
+        float setPositionY(float y)
+        float getPositionX()
+        float getPositionY()
+
+        IInterfaceItem setAnchor(IInterfaceItem item)
+        IInterfaceItem getAnchor()
+
+        IInterfaceView getInterfaceView()
+        IInterfaceItem associateInterfaceView(IInterfaceView view)
+        IInterfaceItem disassociateInterfaceView()
+
+        IInterfaceItem setZIndex(int z)
+        int getZIndex()
+
+        IInterfaceItem show()
+        IInterfaceItem hide()
+
+    View view
+
+    ViewInterfaceItem setView(View view)
+    View getView()
+}
+
+class AnnotationInterfaceItem {
+        IInterfaceView view
+    
+        IInterfaceItem setSizeX(float x)
+        IInterfaceItem setSizeY(float y)
+        float getSizeX()
+        float getSizeY()
+
+        float setPositionX(float x)
+        float setPositionY(float y)
+        float getPositionX()
+        float getPositionY()
+
+        IInterfaceItem setAnchor(IInterfaceItem item)
+        IInterfaceItem getAnchor()
+
+        IInterfaceView getInterfaceView()
+        IInterfaceItem associateInterfaceView(IInterfaceView view)
+        IInterfaceItem disassociateInterfaceView()
+
+        IInterfaceItem setZIndex(int z)
+        int getZIndex()
+
+        IInterfaceItem show()
+        IInterfaceItem hide()
+
+    Annotation annotation
+
+    AnnotationInterfaceItem setAnnotation(Annotation annotation)
+    View getAnnotation()
+}
+
+class SignalsInterfaceItem {
+        IInterfaceView view
+    
+        IInterfaceItem setSizeX(float x)
+        IInterfaceItem setSizeY(float y)
+        float getSizeX()
+        float getSizeY()
+
+        float setPositionX(float x)
+        float setPositionY(float y)
+        float getPositionX()
+        float getPositionY()
+
+        IInterfaceItem setAnchor(IInterfaceItem item)
+        IInterfaceItem getAnchor()
+
+        IInterfaceView getInterfaceView()
+        IInterfaceItem associateInterfaceView(IInterfaceView view)
+        IInterfaceItem disassociateInterfaceView()
+
+        IInterfaceItem setZIndex(int z)
+        int getZIndex()
+
+        IInterfaceItem show()
+        IInterfaceItem hide()
+
+    Signals signals
+
+    SignalsInterfaceItem setSignals(Singals signals)
+    View getSignals()
+}
+    
+ViewInterfaceItem ..|> IInterfaceItem
+AnnotationInterfaceItem ..|> IInterfaceItem
+SignalsInterfaceItem ..|> IInterfaceItem
+
+ViewInterfaceItem *-- View
+AnnotationInterfaceItem *-- Annotation
+SignalsInterfaceItem *-- Signals
+
+class WebInterfaceView {
+        IInterfaceItem[] interfaceItems;
+    
+        IInterfaceView setSizeX(float x)
+        IInterfaceView setSizeY(float y)
+        float getSizeX()
+        float getSizeY()
+
+        IInterfaceView show()
+        IInterfaceView hide()
+
+        IInterfaceItem[] getInterfaceItems()
+        IInterfaceView associateInterfaceItem(IInterfaceItem item)
+        IInterfaceView disassociateInterfaceItem(IInterfaceItem item)
+
+    string path
+
+    WebInterfaceView setPath(string path)
+    string getPath()
+}     
+
+WebInterfaceView ..|> IInterfaceView
+    
+@enduml
