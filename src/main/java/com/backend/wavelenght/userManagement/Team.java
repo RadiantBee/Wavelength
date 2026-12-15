@@ -2,12 +2,14 @@ package com.backend.wavelenght.userManagement;
 
 import java.util.*;
 
+import com.backend.wavelenght.userManagement.ITeam;
+
 public class Team implements ITeam {
-    private final List<IUser> users;
+    private IUser[] users;
     private IUser owner;
 
     public Team(List<IUser> users, IUser owner) {
-        this.users = new ArrayList<>(Objects.requireNonNull(users, "Users list must not be null"));
+        this.users = Arrays.copyOf(users, users.length);
         this.owner = Objects.requireNonNull(owner, "Owner must not be null");
     }
 
