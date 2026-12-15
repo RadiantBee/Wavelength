@@ -1,7 +1,7 @@
 FROM openjdk:18
 
-COPY ./build/libs/Wavelenght-0.0.1-SNAPSHOT.jar /app/
+COPY ./build/libs/Wavelength-0.0.1-SNAPSHOT.jar /app/
 
-ENTRYPOINT java -jar /app/Wavelenght-0.0.1-SNAPSHOT.jar
+ENTRYPOINT java -jar /app/Wavelength-0.0.1-SNAPSHOT.jar
 
 EXPOSE 8082

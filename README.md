@@ -1,4 +1,4 @@
-# Wavelenght
+# Wavelength
 
 A web application for analysis of satellite telemetry data in a form of signals (multivariate time-series data).
 
@@ -17,15 +17,18 @@ dependencies, builds the React app and packages it into the Spring Boot jar:
 ./gradlew build
 ```
 
-The runnable jar is written to `build/libs/Wavelenght-0.0.1-SNAPSHOT.jar`.
+The runnable jar is written to `build/libs/Wavelength-0.0.1-SNAPSHOT.jar`.
 
 Other useful commands:
 
 ```bash
 ./gradlew bootJar      # build backend + frontend jar
-./gradlew bootRun      # run the application on http://localhost:8099/wavelenght/
+./gradlew bootRun      # run the application on http://localhost:8099/wavelength/
 ./gradlew npmBuild     # build only the frontend
 ./gradlew clean build  # clean build of everything
+./gradlew startDb      # starts the database
+./gradlew stopDb       # stops the database
+./gradlew resetDb      # resets the database to blank state
 ```
 
 ## Frontend development
@@ -43,12 +46,24 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5173>. Vite proxies `/wavelenght` API requests to the
+Open <http://localhost:5173>. Vite proxies `/wavelength` API requests to the
 backend on port 8099.
 
 For a production build, `./gradlew build` runs `vite build` and copies the
 output into the jar's static resources automatically.
 
+## Database for development
+
+The `docker-compose.db.yml` is the docker compose file for the database.
+The credentials are in `.env.db`.
+In order to manage the database you need to have docker installed.
+
+Commands:
+```bash
+./gradlew startDb
+./gradlew stopDb
+./gradlew resetDb
+```
 ## UML
 The uml generation is done via gradle
 
