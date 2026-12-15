@@ -8,6 +8,11 @@ import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.UUID;
 
+import com.backend.wavelength.models.Annotation;
+import java.io.ObjectOutputStream;
+import java.nio.file.Files;
+import java.util.ArrayList;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -84,5 +89,181 @@ class PersistentStorageLocalTest {
         IStorageItem noId = mock(IStorageItem.class);   // getId() returns null
 
         assertThrows(NullPointerException.class, () -> storage.getSnapshotList(noId));
+    }
+
+        private Annotation newAnnotation(String content) {
+        return new Annotation(UUID.randomUUID(), content, "title");
+    }
+
+    private Annotation sameItem(Annotation a) {
+        return new Annotation(a.getId(), a.getOwner(), "placeholder", "placeholder");
+    }
+
+    @Test
+    void writeThenReadRestoresSavedValues() {
+        Annotation saved = newAnnotation("original");
+        storage.write(saved);
+
+        Annotation reopened = sameItem(saved);
+        storage.read(reopened);
+
+        assertEquals("original", reopened.getContent());
+        assertEquals("title", reopened.getTitle());
+        assertEquals(saved.getOwner(), reopened.getOwner());
+        assertEquals(saved.getModifiedAt(), reopened.getModifiedAt());
+    }
+
+    @Test
+    void readReturnsTheLatestSavedVersion() {
+        Annotation a = newAnnotation("v1");
+        storage.write(a);
+        a.setContent("v2");
+        storage.write(a);
+
+        Annotation reopened = sameItem(a);
+        storage.read(reopened);
+
+        assertEquals("v2", reopened.getContent());
+    }
+
+        @Test
+    void everyWriteCreatesANewVersion() {
+        Annotation a = newAnnotation("v1");
+        storage.write(a);
+        a.setContent("v2");
+        storage.write(a);
+
+        assertArrayEquals(new int[]{1, 2}, storage.getSnapshotList(a));
+    }
+
+    @Test
+    void getSnapshotRestoresAnEarlierVersion() {
+        Annotation a = newAnnotation("v1");
+        storage.write(a);
+        a.setContent("v2");
+        storage.write(a);
+
+        storage.getSnapshot(a, 1);
+        assertEquals("v1", a.getContent());
+
+        storage.getSnapshot(a, 2);
+        assertEquals("v2", a.getContent());
+    }
+
+    @Test
+    void updateSavesANewVersion() {
+        Annotation a = newAnnotation("v1");
+        storage.write(a);
+        a.setContent("v2");
+
+        storage.update(a);
+
+        assertArrayEquals(new int[]{1, 2}, storage.getSnapshotList(a));
+    }
+
+    @Test
+    void snapshotAddsAVersion() {
+        Annotation a = newAnnotation("v1");
+        storage.write(a);
+
+        storage.snapshot(a);
+
+        assertArrayEquals(new int[]{1, 2}, storage.getSnapshotList(a));
+    }
+
+    @Test
+    void removeSnapshotRemovesOnlyThatVersion() {
+        Annotation a = newAnnotation("v1");
+        storage.write(a);
+        a.setContent("v2");
+        storage.write(a);
+
+        storage.removeSnapshot(a, 1);
+
+        assertArrayEquals(new int[]{2}, storage.getSnapshotList(a));
+    }
+
+    @Test
+    void snapshotIdsAreNotReusedAfterRemoval() {
+        Annotation a = newAnnotation("v1");
+        storage.write(a);
+        storage.write(a);
+        storage.removeSnapshot(a, 2);
+
+        storage.write(a);
+
+        assertArrayEquals(new int[]{1, 3}, storage.getSnapshotList(a));
+    }
+
+    @Test
+    void removeSnapshotFailsForUnknownVersion() {
+        Annotation a = newAnnotation("v1");
+        storage.write(a);
+
+        assertThrows(UncheckedIOException.class, () -> storage.removeSnapshot(a, 99));
+    }
+
+        @Test
+    void deleteOnlyMarksTheItemAsDeleted() {
+        Annotation a = newAnnotation("keep me");
+        storage.write(a);
+
+        storage.delete(a);
+
+        Path folder = tempDir.resolve(a.getId().toString());
+        assertFalse(Files.exists(folder.resolve("current.bin")));
+        assertTrue(Files.exists(folder.resolve("deleted.bin")));
+        assertThrows(UncheckedIOException.class, () -> storage.read(sameItem(a)));
+    }
+
+    @Test
+    void deletedItemCannotBeWrittenAgain() {
+        Annotation a = newAnnotation("gone");
+        storage.write(a);
+        storage.delete(a);
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class, () -> storage.write(a));
+
+        assertEquals("Item is deleted", ex.getMessage());
+    }
+
+    @Test
+    void restoreBringsADeletedItemBack() {
+        Annotation a = newAnnotation("back again");
+        storage.write(a);
+        storage.delete(a);
+
+        storage.restore(a);
+
+        Annotation reopened = sameItem(a);
+        storage.read(reopened);
+        assertEquals("back again", reopened.getContent());
+        Path folder = tempDir.resolve(a.getId().toString());
+        assertTrue(Files.exists(folder.resolve("current.bin")));
+        assertFalse(Files.exists(folder.resolve("deleted.bin")));
+    }
+
+    @Test
+    void versionsSurviveDeleteAndRestore() {
+        Annotation a = newAnnotation("v1");
+        storage.write(a);
+
+        storage.delete(a);
+        storage.restore(a);
+
+        assertArrayEquals(new int[]{1}, storage.getSnapshotList(a));
+    }
+
+    @Test
+    void readRejectsFilesContainingNotAllowedClasses() throws Exception {
+        Annotation a = newAnnotation("x");
+        Path folder = tempDir.resolve(a.getId().toString());
+        Files.createDirectories(folder);
+        try (ObjectOutputStream out = new ObjectOutputStream(
+                Files.newOutputStream(folder.resolve("current.bin")))) {
+            out.writeObject(new ArrayList<String>());
+        }
+
+        assertThrows(UncheckedIOException.class, () -> storage.read(a));
     }
 }
