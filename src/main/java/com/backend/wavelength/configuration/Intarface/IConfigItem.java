@@ -1,7 +1,7 @@
 package com.backend.wavelength.configuration.Intarface;
 
 public interface IConfigItem {
-    void read();
-    void write();
-    void delete();
+    IConfigItem read();
+    IConfigItem write();
+    IConfigItem delete();
 }
