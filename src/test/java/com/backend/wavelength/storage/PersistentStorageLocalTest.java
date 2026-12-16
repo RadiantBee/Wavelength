@@ -9,6 +9,12 @@ import java.nio.file.Path;
 import java.util.UUID;
 
 import com.backend.wavelength.models.Annotation;
+import com.backend.wavelength.models.AxisRange;
+import com.backend.wavelength.models.Point;
+import com.backend.wavelength.models.Signals;
+import com.backend.wavelength.models.Unit;
+import com.backend.wavelength.models.View;
+
 import java.io.ObjectOutputStream;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -203,7 +209,7 @@ class PersistentStorageLocalTest {
         assertThrows(UncheckedIOException.class, () -> storage.removeSnapshot(a, 99));
     }
 
-        @Test
+    @Test
     void deleteOnlyMarksTheItemAsDeleted() {
         Annotation a = newAnnotation("keep me");
         storage.write(a);
@@ -265,5 +271,39 @@ class PersistentStorageLocalTest {
         }
 
         assertThrows(UncheckedIOException.class, () -> storage.read(a));
+    }
+
+        @Test
+    void signalsSurviveSaveAndReload() {
+        UUID id = UUID.randomUUID();
+        UUID owner = UUID.randomUUID();
+        Signals saved = new Signals(id, owner, new Point[]{
+                new Point(1.0, 2.0, Unit.SECOND),
+                new Point(3.0, 4.0, Unit.MILLIVOLT)});
+        storage.write(saved);
+
+        Signals reopened = new Signals(id, owner, new Point[0]);
+        storage.read(reopened);
+
+        Point[] points = reopened.getPoints();
+        assertEquals(2, points.length);
+        assertEquals(3.0, points[1].getX());
+        assertEquals(4.0, points[1].getY());
+        assertSame(Unit.MILLIVOLT, points[1].getUnit());
+    }
+
+    @Test
+    void viewSurvivesSaveAndReload() {
+        UUID id = UUID.randomUUID();
+        UUID owner = UUID.randomUUID();
+        View saved = new View(id, owner, new AxisRange(0.0, 100.0, 1.5), new AxisRange(-5.0, 5.0, 2.0));
+        storage.write(saved);
+
+        View reopened = new View(id, owner, new AxisRange(0.0, 1.0, 1.0), new AxisRange(0.0, 1.0, 1.0));
+        storage.read(reopened);
+
+        assertEquals(100.0, reopened.getRangeX().getRangeEnd());
+        assertEquals(1.5, reopened.getRangeX().getZoom());
+        assertEquals(-5.0, reopened.getRangeY().getRangeStart());
     }
 }
