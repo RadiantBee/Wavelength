@@ -108,6 +108,27 @@ tasks.named('test') {
 	useJUnitPlatform()
 	// The project currently has no active tests.
 	failOnNoDiscoveredTests = false
+
+    outputs.upToDateWhen { false }
+
+    testLogging {
+        events "passed", "skipped", "failed"
+        exceptionFormat "full"
+        showExceptions true
+        showCauses true
+        showStackTraces false
+        showStandardStreams false
+    }
+
+    afterSuite { desc, result ->
+        if (!desc.parent) {
+            println "\nTest results: ${result.resultType}"
+            println "  Total:   ${result.testCount}"
+            println "  Passed:  ${result.successfulTestCount}"
+            println "  Failed:  ${result.failedTestCount}"
+            println "  Skipped: ${result.skippedTestCount}\n"
+        }
+    }
 }
 
 tasks.register('startDb', Exec) {
